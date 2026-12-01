@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build artifacts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+frontend/ios/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/app/.cxx/
+frontend/android/.gradle/
+frontend/android/local.properties
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment variables (keep .env.example templates)
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Credentials / Secrets
+backend/firebase-service-account.json
+google-services.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+backend/venv/
+.pytest_cache/
+
+# IDE / Editor / AI Tools
+.idea/
+.vscode/
+.claude/
+
+# Logs & temporary files
+logs/
+*.log
+backend_logs.txt
+shared_tmp/
+
+# AI Model Weights (52 MB; download via ai/scripts/download_models.py or track with Git LFS)
+ai/models/*.pt

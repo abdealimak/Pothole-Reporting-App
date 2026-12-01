@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  db:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: pitstopgo_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-pitstopgo}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-pitstopgo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pitstopgo_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override the DB URL for Docker network
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-pitstopgo}
+      AI_SERVICE_URL: http://ai:8001
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - shared_tmp:/shared_tmp
+
+  ai:
+    build:
+      context: ./ai
+      dockerfile: Dockerfile
+    container_name: pitstopgo_ai
+    restart: always
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ai:/app      # Live reload for development
+      - ./ai/models:/models # Mount model weights
+      - shared_tmp:/shared_tmp
+    environment:
+      YOLO_MODEL_PATH: /models/pothole.pt
+
+volumes:
+  pgdata:
+  shared_tmp:
